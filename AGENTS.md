@@ -7,17 +7,40 @@
 ```text
 .
 ├── index.html          唯一 HTML 入口，提供 #root 容器并加载 main.tsx
-└── src/
-    ├── main.tsx        挂载 React 应用并导入全局样式
-    ├── App.tsx         装配路由，处理页面加载和未知路径
-    ├── routes.tsx      登记独立 URL 页面并配置按需加载
-    ├── pages/          页面入口、业务区块和页面专用数据逻辑
-    └── styles/
-        └── base.less   全局基础样式
+├── src/
+│   ├── main.tsx        挂载 React 应用并导入全局样式
+│   ├── App.tsx         装配路由，处理页面加载和未知路径
+│   ├── routes.tsx      登记独立 URL 页面并配置按需加载
+│   └── pages/
+│       └── <PageName>/
+│           ├── index.tsx                  页面装配、查询与跨区块状态
+│           ├── index.less                 整页布局、区块间距与滚动边界
+│           ├── components/
+│           │   ├── <Section>/
+│           │   │   ├── index.tsx          业务区块入口
+│           │   │   ├── index.less         区块内部样式
+│           │   │   └── components/
+│           │   │       └── <ChildComponent>/
+│           │   │           ├── index.tsx  区块专用子组件
+│           │   │           └── index.less
+│           │   └── common/
+│           │       ├── <CommonComponent>/
+│           │       │   ├── index.tsx      页内复用组件
+│           │       │   └── index.less
+│           │       └── styles/            页内多个区块共用的基础样式
+│           ├── data/                      页面专用的数据获取与转换
+│           └── other/                     页面专用辅助代码与元数据，按需创建
+│               ├── types.ts               本页多个区块共用的展示和交互类型
+│               ├── state/                 需要单独维护的页面共享状态逻辑
+│               ├── utils/                 本页共用的格式化等纯函数
+│               └── metadata/
+│                   └── components.registry.json  页面组件登记配置
+└── docs/
+    └── frontend/       依赖、页面开发、接口和部署的详细规范
 ```
 
 - 页面代码按「页面入口 → 业务区块 → 子组件」组织。入口 `src/pages/<PageName>/index.tsx` 直接装配各区块并管理跨区块状态，同目录的 `index.less` 管理整页布局和滚动边界。
-- 业务区块放在页面的 `components/`，独立子组件放在所属区块的 `components/`，本页复用组件放在页面的 `components/common/`。页面专用数据逻辑放在 `data/`。目录按实际职责创建。 [页面目录结构与文件职责](docs/frontend/pages-and-components.md#目录路由与样式)
+- 业务区块放在页面的 `components/`，独立子组件放在所属区块的 `components/`。页内共用组件和基础样式归入 `components/common/`，页面专用数据逻辑归入 `data/`。页面组件登记配置放在 `other/metadata/components.registry.json`。目录按实际需要创建。 [页面目录结构与文件职责](docs/frontend/pages-and-components.md#目录路由与样式)
 - 使用 Node.js 22.9.0 或以上、npm 9.8.0 或以上，通过 `npm ci` 安装。`react` 和 `react-dom` 均声明为 `^18`，实际锁定版本须一致。
 - 优先复用现有依赖，变更依赖时同步更新 `package-lock.json`。选用或升级依赖前核对候选版本和兼容性。 [依赖管理与可选依赖范围](docs/frontend/dependencies.md)
 

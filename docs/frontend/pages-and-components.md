@@ -14,7 +14,7 @@
 
 ## 目录、路由与样式
 
-页面内按「页面入口 → 业务区块 → 子组件」组织。以下目录按实际职责创建，简单页面从 `index.tsx` 开始即可。
+页面内按「页面入口 → 业务区块 → 子组件」组织。下方是目录示例，页面入口从 `index.tsx` 开始，样式、子目录和组件登记配置按实际需要补充。
 
 ```text
 .
@@ -23,29 +23,53 @@
     ├── main.tsx                           调用 createRoot 挂载 App，并导入全局样式
     ├── App.tsx                            装配 BrowserRouter，处理路由加载和未知路径
     ├── routes.tsx                         登记独立 URL 页面，通过 React.lazy 加载页面
-    ├── pages/
-    │   └── <PageName>/
-    │       ├── index.tsx                  页面装配、查询与跨区块状态
-    │       ├── index.less                 整页布局、区块间距、断点与滚动边界
-    │       ├── components/
-    │       │   ├── <Section>/
-    │       │   │   ├── index.tsx          独立业务区块
-    │       │   │   ├── index.less         区块内部样式
-    │       │   │   └── components/
-    │       │   │       └── <ChildComponent>/
-    │       │   │           ├── index.tsx  仅由该区块使用的子组件
-    │       │   │           └── index.less
-    │       │   └── common/                本页多个区块复用的组件
-    │       └── data/                      页面专用的数据获取与转换
-    └── styles/
-        └── base.less                      全局基础样式
+    └── pages/
+        └── <PageName>/
+            ├── index.tsx                  页面装配、查询与跨区块状态
+            ├── index.less                 整页布局、区块间距、断点与滚动边界
+            ├── components/
+            │   ├── <Section>/
+            │   │   ├── index.tsx          独立业务区块
+            │   │   ├── index.less         区块内部样式
+            │   │   └── components/
+            │   │       └── <ChildComponent>/
+            │   │           ├── index.tsx  仅由该区块使用的子组件
+            │   │           └── index.less
+            │   └── common/                本页多个区块复用的组件与基础样式
+            │       ├── <CommonComponent>/
+            │       │   ├── index.tsx      页内复用组件入口
+            │       │   └── index.less     该复用组件的专用样式
+            │       └── styles/            多个区块直接共用的基础样式
+            ├── data/                      页面专用的数据获取与转换
+            └── other/                     页面专用辅助代码与元数据，按需创建
+                ├── types.ts               本页多个区块共用的展示和交互类型
+                ├── state/                 需要单独维护的页面共享状态逻辑
+                ├── utils/                 本页共用的格式化等纯函数
+                └── metadata/
+                    └── components.registry.json  页面组件登记配置
 ```
 
-- 独立 URL 页面在 `src/routes.tsx` 登记，页内视角用 React 状态切换。
+装配关系以筛选与内容页为例。下列路径相对于页面目录。
+
+```text
+index.tsx                                         页面入口
+├── components/Filters/index.tsx                  筛选区
+│   └── components/Filters/components/DateRange/index.tsx  日期选择组件
+└── components/Results/index.tsx                  内容区
+```
+
+- 本项目在 `src/routes.tsx` 集中登记和懒加载独立 URL 页面。页内视角用 React 状态切换。
 - 先以完整业务区块为组件边界。有独立维护、实际复用或长期演进需求时，再在所属区块内拆出子组件。用业务名称命名区块，方便从页面定位源码。
 - 页面入口直接装配业务区块，并导入同目录的页面样式。页面样式负责区块之间的排列、间距和滚动边界，区块负责内部排版与响应式规则，宽表在自身容器内横向滚动。
-- 组件目录以 `index.tsx` 为入口，有专属 Less 样式时由入口导入同目录的 `index.less`。本页各个复用组件在 `components/common/` 下按组件名建目录。
+- 组件目录以 `index.tsx` 为入口，有专属 Less 样式时由入口导入同目录的 `index.less`。本页各个复用组件在 `components/common/` 下按组件名建目录，多个区块直接共用的表格、卡片等基础样式归入 `components/common/styles/`。
 - 页面专用查询和数据转换留在 `data/`，跨页共用的请求逻辑沿用项目的公共接口层。 [接口、Mock 与持久化](api-and-data.md)
+- `other/types.ts` 存放本页多个区块共用的展示和交互类型，接口契约类型随接口层维护。`other/state/` 存放按需提取的页面级 reducer 或 Context，状态仍由对应的组件或 Provider 持有。`other/utils/` 存放页内共用的纯函数，例如界面展示用的日期格式化。仅供单个区块使用的辅助代码留在该区块。
+
+### 页面组件登记
+
+- 页面需要登记组件以供定位时，在 `other/metadata/components.registry.json` 维护本页的注册配置。按实际装配关系记录组件的稳定 ID、业务名称、父级和仓库相对源码路径，具体格式遵循消费方约定。
+- 登记粒度以需要独立定位的业务区块为准。`components/common/` 中的通用组件由使用它的业务区块承接。
+- 新增、移动或删除已登记的区块时同步更新配置，核对组件层级和源码路径。
 
 ## 组件、状态与编码
 

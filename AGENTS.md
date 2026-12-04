@@ -4,7 +4,18 @@
 
 ## 项目结构与依赖
 
-- `index.html` 和 `src/main.tsx` 是唯一的 HTML 与 React 挂载入口。`src/App.tsx` 装配路由，独立 URL 页面在 `src/routes.tsx` 登记并按需加载。
+```text
+.
+├── index.html          唯一 HTML 入口，提供 #root 容器并加载 main.tsx
+└── src/
+    ├── main.tsx        挂载 React 应用并导入全局样式
+    ├── App.tsx         装配路由，处理页面加载和未知路径
+    ├── routes.tsx      登记独立 URL 页面并配置按需加载
+    ├── pages/          页面入口、业务区块和页面专用数据逻辑
+    └── styles/
+        └── base.less   全局基础样式
+```
+
 - 页面代码按「页面入口 → 业务区块 → 子组件」组织。入口 `src/pages/<PageName>/index.tsx` 直接装配各区块并管理跨区块状态，同目录的 `index.less` 管理整页布局和滚动边界。
 - 业务区块放在页面的 `components/`，独立子组件放在所属区块的 `components/`，本页复用组件放在页面的 `components/common/`。页面专用数据逻辑放在 `data/`。目录按实际职责创建。 [页面目录结构与文件职责](docs/frontend/pages-and-components.md#目录路由与样式)
 - 使用 Node.js 22.9.0 或以上、npm 9.8.0 或以上，通过 `npm ci` 安装。`react` 和 `react-dom` 均声明为 `^18`，实际锁定版本须一致。

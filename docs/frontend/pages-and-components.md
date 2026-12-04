@@ -14,30 +14,34 @@
 
 ## 目录、路由与样式
 
-- `index.html` 和 `src/main.tsx` 是唯一的 HTML 与 React 挂载入口。`src/App.tsx` 装配路由。独立 URL 页面在 `src/routes.tsx` 中登记并按需加载，页内视角用 React 状态切换。
-
 页面内按「页面入口 → 业务区块 → 子组件」组织。以下目录按实际职责创建，简单页面从 `index.tsx` 开始即可。
 
 ```text
-src/
-├── pages/
-│   └── <PageName>/
-│       ├── index.tsx                  页面装配、查询与跨区块状态
-│       ├── index.less                 整页布局、区块间距、断点与滚动边界
-│       ├── components/
-│       │   ├── <Section>/
-│       │   │   ├── index.tsx          独立业务区块
-│       │   │   ├── index.less         区块内部样式
-│       │   │   └── components/
-│       │   │       └── <ChildComponent>/
-│       │   │           ├── index.tsx  仅由该区块使用的子组件
-│       │   │           └── index.less
-│       │   └── common/                本页多个区块复用的组件
-│       └── data/                     页面专用的数据获取与转换
-└── styles/
-    └── base.less                      全局基础样式
+.
+├── index.html                             唯一 HTML 入口，提供 #root 容器并加载 main.tsx
+└── src/
+    ├── main.tsx                           调用 createRoot 挂载 App，并导入全局样式
+    ├── App.tsx                            装配 BrowserRouter，处理路由加载和未知路径
+    ├── routes.tsx                         登记独立 URL 页面，通过 React.lazy 加载页面
+    ├── pages/
+    │   └── <PageName>/
+    │       ├── index.tsx                  页面装配、查询与跨区块状态
+    │       ├── index.less                 整页布局、区块间距、断点与滚动边界
+    │       ├── components/
+    │       │   ├── <Section>/
+    │       │   │   ├── index.tsx          独立业务区块
+    │       │   │   ├── index.less         区块内部样式
+    │       │   │   └── components/
+    │       │   │       └── <ChildComponent>/
+    │       │   │           ├── index.tsx  仅由该区块使用的子组件
+    │       │   │           └── index.less
+    │       │   └── common/                本页多个区块复用的组件
+    │       └── data/                      页面专用的数据获取与转换
+    └── styles/
+        └── base.less                      全局基础样式
 ```
 
+- 独立 URL 页面在 `src/routes.tsx` 登记，页内视角用 React 状态切换。
 - 先以完整业务区块为组件边界。有独立维护、实际复用或长期演进需求时，再在所属区块内拆出子组件。用业务名称命名区块，方便从页面定位源码。
 - 页面入口直接装配业务区块，并导入同目录的页面样式。页面样式负责区块之间的排列、间距和滚动边界，区块负责内部排版与响应式规则，宽表在自身容器内横向滚动。
 - 组件目录以 `index.tsx` 为入口，有专属 Less 样式时由入口导入同目录的 `index.less`。本页各个复用组件在 `components/common/` 下按组件名建目录。

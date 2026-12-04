@@ -19,6 +19,8 @@
 ```text
 .
 ├── index.html                             唯一 HTML 入口，提供 #root 容器并加载 main.tsx
+├── public/                                直接提供给浏览器的静态文件，按需创建
+│   └── env_control.js                     公开运行时配置
 └── src/
     ├── main.tsx                           调用 createRoot 挂载 App，并导入全局样式
     ├── App.tsx                            装配 BrowserRouter，处理路由加载和未知路径
